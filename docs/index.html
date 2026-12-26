@@ -48,16 +48,16 @@ table{border-collapse:collapse;font:14px system-ui,sans-serif}td,th{border-botto
 <section id="barley"><h2>2. Barley for Guinness</h2>
 <p>From 1901 to 1906 the varieties Archer and Goldthorpe grew side by side on Irish farms, in trials of the Department of Agriculture. William Gosset, a brewer at Guinness who published as “Student”, analysed the 51 pairs. If the names meant nothing, a coin could decide in every pair which plot is called Archer. Toss the coins.</p>
 <div class="demo"><div class="c"><button id="b1">Toss 51 coins</button><button id="b2">1000 times</button><button id="b0">Start again</button></div><div id="bh"></div><p class="note" id="bs"></p>
-<h3>What if there had been no pairs?</h3><div class="c"><label>Plots of each variety <output id="bn-o"></output><input type="range" id="bn" min="5" max="250" step="5" value="50"></label></div><div id="bb"></div><p class="note" id="bw"></p></div></section>
+<h3>What if there had been no pairs?</h3><div class="c"><label>Plots of each variety <output id="bn-o"></output><input type="range" id="bn" min="5" max="250" step="5" value="50"></label></div><div id="bb"></div><p class="note" id="bw"></p></div><p class="note">Take the numbers along: <a href="#" data-csv="barley">barley.csv</a>. <a href="https://github.com/lunganlungpg/doe-time-machine/blob/main/data/SOURCES.md">Sources and licences</a></p></section>
 <section id="wheat"><h2>3. Rothamsted wheat</h2>
 <p>Since 1843 the Broadbalk field has compared fertilisers on one long strip each. In 1910 Mercer and Hall harvested another field of the same farm in 500 small plots, all treated alike. Here is that field. Put a trial with five treatments on it. All treatments are equal, so every difference that you see comes from the soil.</p>
 <div class="demo"><div class="c"><label>Layout<select id="wl"><option value="strips">one long strip each (1843)</option><option value="diagonal">systematic diagonal</option><option value="random">completely random</option><option value="blocks">random blocks</option><option value="latin">Latin square</option></select></label><label>Harvest<select id="wy"><option value="g">grain</option><option value="s">straw</option></select></label><button id="wd">Draw a trial</button><button id="wm">500 trials</button></div><div class="two"><div id="wf"></div><div><h3>Yield of the five “treatments”</h3><div id="wb"></div><h3 style="margin-top:14px">False differences, all trials so far</h3><div id="wh"></div></div></div><p class="note" id="ws"></p>
 <h3>What if? Plots needed for the same precision</h3><div class="c"><label>Random blocks with <output id="wp-o"></output><input type="range" id="wp" min="10" max="200" step="5" value="50"></label></div><div id="we"></div><p class="note">All plots of one bar cover less land the shorter it is. “Neighbours” means that the analysis uses how alike neighbouring plots are. How alike was learned from this same field, which flatters the method somewhat.</p></div>
-<p>Does it matter for Broadbalk? The manured strip gave 1.6 tonnes per hectare more than the one without fertiliser, more than seven times the usual difference between strips. Nobody needs statistics for that. But 96 kg of nitrogen with or without sodium and magnesium differ by 0.08 tonnes, and two equal strips on the field of 1910 differed by 0.21 on average. Seventy-four years do not help: it was always the same two strips.</p></section>
+<p>Does it matter for Broadbalk? The manured strip gave 1.6 tonnes per hectare more than the one without fertiliser, more than seven times the usual difference between strips. Nobody needs statistics for that. But 96 kg of nitrogen with or without sodium and magnesium differ by 0.08 tonnes, and two equal strips on the field of 1910 differed by 0.21 on average. Seventy-four years do not help: it was always the same two strips.</p><p class="note">Take the numbers along: <a href="#" data-csv="wheat">wheat.csv</a>, <a href="#" data-csv="broadbalk">broadbalk.csv</a>. <a href="https://github.com/lunganlungpg/doe-time-machine/blob/main/data/SOURCES.md">Sources and licences</a></p></section>
 <section id="peas"><h2>4. Mendel’s peas</h2>
 <p>Gregor Mendel crossed peas and counted 3 to 1 in the second generation, seven times. In 1936 Fisher remarked that the counts fit almost too well. Let 1000 gardeners repeat the seven crosses under the exact law.</p>
 <div class="demo"><div id="pr"></div><div class="c" style="margin-top:8px"><button id="pg">1000 gardeners</button></div><div id="ph"></div><p class="note" id="ps"></p>
-<h3>A trap: plants that only look pure</h3><p style="font:14px/1.5 system-ui,sans-serif">Is a tall plant pure or mixed? Mendel raised ten offspring from each. If all were tall, he called it pure. But a mixed plant has ten tall offspring by luck in 5.6 % of the cases.</p><div class="c"><label>Offspring of each plant <output id="pk-o"></output><input type="range" id="pk" min="2" max="24" value="10"></label></div><div id="pc"></div><p class="note" id="pw"></p></div></section>
+<h3>A trap: plants that only look pure</h3><p style="font:14px/1.5 system-ui,sans-serif">Is a tall plant pure or mixed? Mendel raised ten offspring from each. If all were tall, he called it pure. But a mixed plant has ten tall offspring by luck in 5.6 % of the cases.</p><div class="c"><label>Offspring of each plant <output id="pk-o"></output><input type="range" id="pk" min="2" max="24" value="10"></label></div><div id="pc"></div><p class="note" id="pw"></p></div><p class="note">Take the numbers along: <a href="#" data-csv="peas">peas.csv</a>, <a href="#" data-csv="peas-tested">peas-tested.csv</a>. <a href="https://github.com/lunganlungpg/doe-time-machine/blob/main/data/SOURCES.md">Sources and licences</a></p></section>
 <style>h3{font-size:14px;margin:18px 0 6px;font-weight:600}.time{display:flex;flex-wrap:wrap;gap:0;border-top:2px solid var(--s1);margin:22px 0 0;font:13px/1.4 system-ui,sans-serif}.time a{flex:1 1 110px;padding:8px 10px 0 0;color:var(--muted);text-decoration:none;position:relative}.time a:before{content:"";position:absolute;top:-7px;left:0;width:11px;height:11px;border-radius:50%;background:var(--s1)}.time b{display:block;color:var(--ink);font-size:16px}.cups{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px;max-width:760px;margin-bottom:10px}.cups button{padding:6px;background:none}.cups button.on{border:2px solid var(--s1)}</style>
 </main>
 <script>
@@ -865,6 +865,54 @@ function offspringError(k, room = 6600, share = 1 / 3) {
   return Math.sqrt((seen * (1 - seen)) / (room / (k + 1))) / (1 - q);
 }
 return{teaChance,teaTest,barley,combine,LAYOUTS,apparent,layoutError,layoutErrorExact,stripError,neighbourhood,gridBlocks,gridRandom,gridError,peas,looksPure,peasTested,offspringError}})());
+Object.assign(M,(()=>{
+// The historical data as tables for R, Python or a spreadsheet: one line for each observation.
+const {BARLEY, BROADBALK, BROADBALK_TREATMENTS, PEAS, PEAS_TESTED, WHEAT_GRAIN, WHEAT_STRAW}=M;
+
+const TABLES = {
+  barley: {
+    title: "Guinness barley, Student (1923), stones per acre",
+    head: ["year", "farmer", "place", "variety", "yield"],
+    rows: () =>
+      BARLEY.flatMap(([year, farmer, place, archer, goldthorpe]) => [
+        [year, farmer, place, "Archer", archer],
+        [year, farmer, place, "Goldthorpe", goldthorpe],
+      ]),
+  },
+  wheat: {
+    title: "Wheat without treatments, Mercer and Hall (1911), pounds per plot",
+    head: ["row", "column", "grain", "straw"],
+    rows: () =>
+      WHEAT_GRAIN.flatMap((r, i) => r.map((g, j) => [i + 1, j + 1, g, WHEAT_STRAW[i][j]])),
+  },
+  broadbalk: {
+    title: "Broadbalk wheat, 1852 to 1925, tonnes of grain per hectare",
+    head: ["year", "plot", "treatment", "grain"],
+    rows: () =>
+      Object.entries(BROADBALK).flatMap(([plot, y]) =>
+        y.map((g, i) => [1852 + i, plot, BROADBALK_TREATMENTS[plot], g]),
+      ),
+  },
+  peas: {
+    title: "Mendel's crosses (1866), number of plants or seeds",
+    head: ["trait", "dominant", "recessive"],
+    rows: () => PEAS,
+  },
+  "peas-tested": {
+    title: "Mendel's test of dominant plants (1866), ten offspring each",
+    head: ["trait", "pure", "mixed"],
+    rows: () => PEAS_TESTED,
+  },
+};
+
+/** One of the tables as CSV text. */
+function csv(name) {
+  const t = TABLES[name];
+  if (!t) throw new Error(`there is no table ${name}; try ${Object.keys(TABLES).join(", ")}`);
+  const cell = (x) => (/[",\n]/.test(x) ? `"${String(x).replaceAll('"', '""')}"` : String(x));
+  return [t.head, ...t.rows()].map((r) => r.map(cell).join(",")).join("\n") + "\n";
+}
+return{TABLES,csv}})());
 return M})();
 const TH=.45359237/(4046.8564224/500)/.1;
 /* tea */
@@ -903,6 +951,7 @@ $('pg').onclick=()=>{const u=Hi.random(Date.now()%1e7);for(let k=0;k<1000;k++)ga
 function trap(){const k=val('pk'),q=Hi.looksPure(k);out('pk',k);const best=range(24).slice(2).reduce((a,b)=>Hi.offspringError(b)<Hi.offspringError(a)?b:a,2);bars('pc',[['pure plants, in truth',100/3],['what Mendel expected',100/3,'var(--grey)'],[`what ${k} offspring show`,100*(1+2*q)/3,'var(--s2)'],['what he counted (10 offspring)',33.5,'var(--s3)']],{left:200,max:75,f:v=>fmt(v,1)+' %'});
 $('pw').textContent=`With ${k} offspring ${fmt(100*q,q<.01?2:1)} % of the mixed plants look pure. With ten one should count 37.1 % pure plants, not 33.3 %. Mendel counted 201 of 600, very close to the wrong expectation. The right one would give such a result or a more distant one in 7 % of the cases. The best use of a garden of this size: ${best} offspring for each plant, more plants, and a calculation that allows for the mix-up.`}
 live(['pk'],trap);peas();window.addEventListener('resize',peas);
+document.querySelectorAll('[data-csv]').forEach(e=>e.onclick=v=>{v.preventDefault();const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([Hi.csv(e.dataset.csv)],{type:'text/csv'}));a.download=e.dataset.csv+'.csv';a.click();URL.revokeObjectURL(a.href)});
 </script>
 </body>
 </html>

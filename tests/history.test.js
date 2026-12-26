@@ -107,3 +107,30 @@ test("Broadbalk has 74 years for each plot", () => {
   for (const y of Object.values(T.BROADBALK)) assert.equal(y.length, 74);
   assert.ok(T.mean(T.BROADBALK.P08) > 2.5 * T.mean(T.BROADBALK.P03));
 });
+
+test("tables contain all data and can be read back", () => {
+  const read = (name) => {
+    const cells = (l) => [...l.matchAll(/("(?:[^"]|"")*"|[^,]*)(?:,|$)/g)].map((m) => m[1]);
+    const [head, ...rows] = T.csv(name).trim().split("\n");
+    const k = head.split(",");
+    return rows.map((r) =>
+      Object.fromEntries(k.map((c, i) => [c, cells(r)[i].replace(/^"|"$/g, "")])),
+    );
+  };
+  const wheat = read("wheat");
+  assert.equal(wheat.length, 500);
+  assert.equal(+wheat[27].grain, T.WHEAT_GRAIN[1][2]);
+  assert.equal(+wheat[499].straw, T.WHEAT_STRAW[19][24]);
+  const barley = read("barley");
+  assert.equal(barley.length, 102);
+  const mean = (v) => T.mean(barley.filter((r) => r.variety === v).map((r) => +r.yield));
+  const D = T.mean(T.BARLEY.map((r) => r[3] - r[4]));
+  assert.ok(Math.abs(mean("Archer") - mean("Goldthorpe") - D) < 1e-9);
+  const broad = read("broadbalk");
+  assert.equal(broad.length, 8 * 74);
+  assert.deepEqual([broad[0].year, broad[73].year], ["1852", "1925"]);
+  assert.ok(broad.some((r) => r.treatment === "minerals, no nitrogen")); // a comma inside
+  assert.equal(read("peas").length, 7);
+  assert.equal(read("peas-tested").length, 6);
+  assert.throws(() => T.csv("rice"), /try barley/);
+});
