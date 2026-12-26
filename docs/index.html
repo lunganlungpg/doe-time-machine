@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>doe-time-machine: Replay famous experiments</title>
+<meta name="description" content="Tea, barley, wheat and peas: run the classic trials again with the original data, and see what a modern design would have changed.">
+<style>
+:root{--bg:#fff;--panel:#f7f7f5;--ink:#191919;--muted:#5f5f5f;--line:#dcdcd8;--grid:#e7e7e7;--s1:#257de0;--s2:#e0601f;--s3:#009e7f;--grey:#9a9a9a;--cell:#ecebe6}
+@media (prefers-color-scheme:dark){:root{--bg:#191919;--panel:#222;--ink:#efefef;--muted:#a8a8a8;--line:#3b3b3b;--grid:#303030;--s1:#4b9cf2;--s2:#e06a2c;--s3:#10a585;--grey:#7d7d7d;--cell:#333}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Georgia,"Times New Roman",serif}
+main{max-width:960px;margin:0 auto;padding:32px 16px 64px}h1{font-size:1.9rem;line-height:1.25;margin:0 0 .4em}h2{font-size:1.35rem;margin:2.2em 0 .3em;padding-top:.6em;border-top:1px solid var(--line)}
+p{max-width:46em;margin:.5em 0 1em}a{color:var(--s1)}nav{font:14px system-ui,sans-serif;display:flex;flex-wrap:wrap;gap:6px 18px;margin:1em 0}
+.demo{font:14px/1.45 system-ui,sans-serif;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:14px;margin-bottom:14px}
+.c{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:end;margin-bottom:10px}
+label{display:flex;flex-direction:column;gap:2px;color:var(--muted);flex:1 1 150px;max-width:230px}
+output{color:var(--ink);font-variant-numeric:tabular-nums}input[type=range]{width:100%;min-height:28px;accent-color:var(--s1)}
+select,button{font:inherit;font-size:15px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:8px 12px;min-height:42px}button{cursor:pointer}button:hover{border-color:var(--s1)}
+:focus-visible{outline:2px solid var(--s1);outline-offset:2px}
+svg{display:block;width:100%;height:auto;touch-action:pan-y}svg text{font:12px system-ui,sans-serif;fill:var(--muted)}svg text.i{fill:var(--ink)}svg text.m{text-anchor:middle;dominant-baseline:central}
+.stats{display:flex;flex-wrap:wrap;gap:6px 28px;margin:10px 0}.stats b{display:block;font-size:1.25rem;font-weight:600;font-variant-numeric:tabular-nums}.stats span{color:var(--muted);font-size:13px}
+.key{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:13px;color:var(--muted);margin:4px 0}.key i{display:inline-block;width:18px;height:3px;margin-right:6px;vertical-align:middle}.key i.b{height:12px;width:12px;border-radius:2px}
+.note{color:var(--muted);font-size:13px;margin:.6em 0 0;max-width:none}.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px 24px}.two h3{font-size:14px;margin:0 0 6px;font-weight:600}
+.wrap{position:relative}.tip{position:absolute;pointer-events:none;background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:4px 8px;font-size:12px;color:var(--ink);white-space:nowrap;display:none}
+table{border-collapse:collapse;font:14px system-ui,sans-serif}td,th{border-bottom:1px solid var(--line);padding:5px 14px 5px 0;text-align:right;font-variant-numeric:tabular-nums}th{color:var(--muted);font-weight:500}td:first-child,th:first-child{text-align:left}
+</style>
+</head>
+<body><main>
+<h1>Replay famous experiments</h1>
+<p>Four experiments that everybody has heard of, with their original numbers. Run them again, shuffle the labels, and then ask: what would a design of today have changed?</p>
+<nav><a href="#tea">Tea</a><a href="#barley">Barley</a><a href="#wheat">Wheat</a><a href="#peas">Peas</a><a href="https://github.com/lunganlungpg/doe-time-machine/blob/main/docs/methods.md">Maths</a><a href="https://github.com/lunganlungpg/doe-time-machine">Code</a></nav>
+<div class="time" aria-hidden="true"><a href="#wheat"><b>1843</b>Broadbalk</a><a href="#peas"><b>1866</b>Mendel’s peas</a><a href="#barley"><b>1901</b>Guinness barley</a><a href="#wheat"><b>1910</b>Rothamsted wheat</a><a href="#tea"><b>1920s</b>Lady tasting tea</a></div>
+<section id="tea"><h2>1. The lady tasting tea</h2>
+<p>A lady said that she can taste whether milk or tea was poured first. Ronald Fisher made it a test: eight cups, four of each kind, in random order. Now you are the lady. Choose the four cups with milk first.</p>
+<div class="demo"><div id="cups" class="cups"></div><div class="c"><button id="tnew">New cups</button></div><p class="note" id="tsay" style="font-size:15px;color:var(--ink)"></p><div id="tdist"></div>
+<h3>What if?</h3><div class="c"><label>How the cups are served<select id="tway"><option value="fixed">half of each, she knows it</option><option value="coin">a coin for each cup</option><option value="pairs">in pairs, one of each</option></select></label><label>Cups <output id="tn-o"></output><input type="range" id="tn" min="6" max="24" step="2" value="8"></label><label>She is right about a single cup <output id="ts-o"></output><input type="range" id="ts" min="50" max="98" step="2" value="80"></label></div><div id="tst"></div><p class="note" id="twhat"></p></div></section>
+<section id="barley"><h2>2. Barley for Guinness</h2>
+<p>From 1901 to 1906 the varieties Archer and Goldthorpe grew side by side on Irish farms, in trials of the Department of Agriculture. William Gosset, a brewer at Guinness who published as “Student”, analysed the 51 pairs. If the names meant nothing, a coin could decide in every pair which plot is called Archer. Toss the coins.</p>
+<div class="demo"><div class="c"><button id="b1">Toss 51 coins</button><button id="b2">1000 times</button><button id="b0">Start again</button></div><div id="bh"></div><p class="note" id="bs"></p>
+<h3>What if there had been no pairs?</h3><div class="c"><label>Plots of each variety <output id="bn-o"></output><input type="range" id="bn" min="5" max="250" step="5" value="50"></label></div><div id="bb"></div><p class="note" id="bw"></p></div></section>
+<section id="wheat"><h2>3. Rothamsted wheat</h2>
+<p>Since 1843 the Broadbalk field has compared fertilisers on one long strip each. In 1910 Mercer and Hall harvested another field of the same farm in 500 small plots, all treated alike. Here is that field. Put a trial with five treatments on it. All treatments are equal, so every difference that you see comes from the soil.</p>
+<div class="demo"><div class="c"><label>Layout<select id="wl"><option value="strips">one long strip each (1843)</option><option value="diagonal">systematic diagonal</option><option value="random">completely random</option><option value="blocks">random blocks</option><option value="latin">Latin square</option></select></label><label>Harvest<select id="wy"><option value="g">grain</option><option value="s">straw</option></select></label><button id="wd">Draw a trial</button><button id="wm">500 trials</button></div><div class="two"><div id="wf"></div><div><h3>Yield of the five “treatments”</h3><div id="wb"></div><h3 style="margin-top:14px">False differences, all trials so far</h3><div id="wh"></div></div></div><p class="note" id="ws"></p>
+<h3>What if? Plots needed for the same precision</h3><div class="c"><label>Random blocks with <output id="wp-o"></output><input type="range" id="wp" min="10" max="200" step="5" value="50"></label></div><div id="we"></div><p class="note">All plots of one bar cover less land the shorter it is. “Neighbours” means that the analysis uses how alike neighbouring plots are. How alike was learned from this same field, which flatters the method somewhat.</p></div>
+<p>Does it matter for Broadbalk? The manured strip gave 1.6 tonnes per hectare more than the one without fertiliser, more than seven times the usual difference between strips. Nobody needs statistics for that. But 96 kg of nitrogen with or without sodium and magnesium differ by 0.08 tonnes, and two equal strips on the field of 1910 differed by 0.21 on average. Seventy-four years do not help: it was always the same two strips.</p></section>
+<section id="peas"><h2>4. Mendel’s peas</h2>
+<p>Gregor Mendel crossed peas and counted 3 to 1 in the second generation, seven times. In 1936 Fisher remarked that the counts fit almost too well. Let 1000 gardeners repeat the seven crosses under the exact law.</p>
+<div class="demo"><div id="pr"></div><div class="c" style="margin-top:8px"><button id="pg">1000 gardeners</button></div><div id="ph"></div><p class="note" id="ps"></p>
+<h3>A trap: plants that only look pure</h3><p style="font:14px/1.5 system-ui,sans-serif">Is a tall plant pure or mixed? Mendel raised ten offspring from each. If all were tall, he called it pure. But a mixed plant has ten tall offspring by luck in 5.6 % of the cases.</p><div class="c"><label>Offspring of each plant <output id="pk-o"></output><input type="range" id="pk" min="2" max="24" value="10"></label></div><div id="pc"></div><p class="note" id="pw"></p></div></section>
+<style>h3{font-size:14px;margin:18px 0 6px;font-weight:600}.time{display:flex;flex-wrap:wrap;gap:0;border-top:2px solid var(--s1);margin:22px 0 0;font:13px/1.4 system-ui,sans-serif}.time a{flex:1 1 110px;padding:8px 10px 0 0;color:var(--muted);text-decoration:none;position:relative}.time a:before{content:"";position:absolute;top:-7px;left:0;width:11px;height:11px;border-radius:50%;background:var(--s1)}.time b{display:block;color:var(--ink);font-size:16px}.cups{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px;max-width:760px;margin-bottom:10px}.cups button{padding:6px;background:none}.cups button.on{border:2px solid var(--s1)}</style>
+</main>
+<script>
+/* small helpers: matrices, random numbers, charts */
+const $=id=>document.getElementById(id),val=id=>+$(id).value,out=(id,t)=>{$(id+'-o').textContent=t};
+const fmt=(x,d=2)=>Number.isFinite(x)?x.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d}).replace('-','−'):'–';
+const rng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const gauss=u=>Math.sqrt(-2*Math.log(1-u()))*Math.cos(2*Math.PI*u());
+const shuffle=(a,u)=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(u()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const range=n=>Array.from({length:n},(_,i)=>i),zeros=(n,m)=>range(n).map(()=>new Array(m).fill(0));
+const T=A=>A[0].map((_,j)=>A.map(r=>r[j]));
+const mul=(A,B)=>{const m=B[0].length;return A.map(r=>{const o=new Array(m).fill(0);r.forEach((a,k)=>{if(a)for(let j=0;j<m;j++)o[j]+=a*B[k][j]});return o})};
+function inv(A){const n=A.length,M=A.map((r,i)=>[...r,...range(n).map(j=>+(i===j))]);for(let c=0;c<n;c++){let p=c;for(let r=c+1;r<n;r++)if(Math.abs(M[r][c])>Math.abs(M[p][c]))p=r;if(Math.abs(M[p][c])<1e-12)return null;[M[c],M[p]]=[M[p],M[c]];const d=M[c][c];for(let j=c;j<2*n;j++)M[c][j]/=d;for(let r=0;r<n;r++)if(r!==c&&M[r][c]){const f=M[r][c];for(let j=c;j<2*n;j++)M[r][j]-=f*M[c][j]}}return M.map(r=>r.slice(n))}
+const trace=A=>A.reduce((s,r,i)=>s+r[i],0);
+function ticks(a,b,n=5){const r=(b-a)/n,p=10**Math.floor(Math.log10(r)),s=[1,2,5,10].find(k=>k*p>=r*.999)*p,o=[];for(let t=Math.ceil(a/s-1e-9)*s;t<=b+s*1e-9;t+=s)o.push(+t.toPrecision(12));return o}
+const short=t=>Math.abs(t)>=1e5?t.toLocaleString('en-US',{notation:'compact'}):(''+(+t.toPrecision(6))).replace('-','−');
+/* line and point chart: {x:[a,b], y:[a,b], xl, yl, h, series:[{name,color,pts,dash,dots,area}], marks:[{x|y,label}], fx, fy} */
+function chart(id,o){const el=$(id),W=Math.max(320,Math.min(900,el.clientWidth||640)),H=o.h||270,L=58,R=16,TT=26,B=42,X=v=>L+(v-o.x[0])/(o.x[1]-o.x[0])*(W-L-R),Y=v=>H-B-(v-o.y[0])/(o.y[1]-o.y[0])*(H-B-TT),cl=v=>Math.max(o.y[0],Math.min(o.y[1],v));
+const fx=o.fx||short,fy=o.fy||short;let s='';
+for(const t of(o.yt||ticks(...o.y)))s+=`<line x1="${L}" x2="${W-R}" y1="${Y(t)}" y2="${Y(t)}" stroke="var(--grid)"/><text x="${L-8}" y="${Y(t)+4}" text-anchor="end">${fy(t)}</text>`;
+for(const t of(o.xt||ticks(...o.x,W<500?4:7)))s+=`<text x="${X(t)}" y="${H-B+18}" text-anchor="middle">${fx(t)}</text>`;
+s+=`<line x1="${L}" x2="${W-R}" y1="${H-B}" y2="${H-B}" stroke="var(--grey)"/><text x="${(L+W-R)/2}" y="${H-6}" text-anchor="middle">${o.xl||''}</text><text x="${L-46}" y="14">${o.yl||''}</text>`;
+for(const m of o.marks||[]){if('x' in m&&m.x>=o.x[0]&&m.x<=o.x[1]){const e=X(m.x)>W*.7;s+=`<line x1="${X(m.x)}" x2="${X(m.x)}" y1="${TT}" y2="${H-B}" stroke="var(--grey)" stroke-dasharray="3 3"/><text class="i" x="${X(m.x)+(e?-5:5)}" y="${TT+10}" text-anchor="${e?'end':'start'}">${m.label||''}</text>`}
+if('y' in m&&m.y>=o.y[0]&&m.y<=o.y[1])s+=`<line x1="${L}" x2="${W-R}" y1="${Y(m.y)}" y2="${Y(m.y)}" stroke="var(--grey)" stroke-dasharray="3 3"/><text class="i" x="${W-R}" y="${Y(m.y)-5}" text-anchor="end">${m.label||''}</text>`}
+for(const q of o.series){const p=q.pts.filter(a=>Number.isFinite(a[1]));if(q.dots)for(const a of p)s+=`<circle cx="${X(a[0]).toFixed(1)}" cy="${Y(cl(a[1])).toFixed(1)}" r="${q.r||4}" fill="${q.color}" stroke="var(--panel)" stroke-width="1.5"${a[2]?`><title>${a[2]}</title></circle>`:'/>'}`;
+if(!q.dots||q.line)s+=`<path d="${p.map((a,i)=>(i?'L':'M')+X(a[0]).toFixed(1)+' '+Y(cl(a[1])).toFixed(1)).join('')}" fill="none" stroke="${q.color}" stroke-width="2"${q.dash?' stroke-dasharray="6 4"':''}/>`}
+el.className='wrap';el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${o.alt||o.yl||''}">${s}<line class="h" y1="${TT}" y2="${H-B}" stroke="var(--grey)" visibility="hidden"/></svg><div class="tip"></div>`;
+const L0=o.series.filter(q=>!q.dots||q.line);if(!L0.length)return;const v=el.firstChild,h=v.querySelector('.h'),tip=el.lastChild;
+v.onpointermove=e=>{const b=v.getBoundingClientRect(),x=o.x[0]+((e.clientX-b.left)*W/b.width-L)/(W-L-R)*(o.x[1]-o.x[0]);if(x<o.x[0]||x>o.x[1]){v.onpointerleave();return}const nr=q=>q.pts.reduce((a,c)=>Math.abs(c[0]-x)<Math.abs(a[0]-x)?c:a),a=nr(L0[0]);h.setAttribute('x1',X(a[0]));h.setAttribute('x2',X(a[0]));h.setAttribute('visibility','visible');tip.innerHTML=(o.xn||'')+' '+fx(a[0])+L0.map(q=>`<br>${q.name}: ${(o.ft||fy)(nr(q)[1])}`).join('');tip.style.display='block';const px=X(a[0])*b.width/W;tip.style.left=Math.max(0,Math.min(b.width-tip.offsetWidth,px+10))+'px';tip.style.top='26px'};
+v.onpointerleave=()=>{h.setAttribute('visibility','hidden');tip.style.display='none'}}
+const key=(id,k)=>{$(id).className='key';$(id).innerHTML=k.map(([c,t,b])=>`<span><i${b?' class="b"':''} style="background:${c}"></i>${t}</span>`).join('')};
+const stats=(id,s)=>{$(id).className='stats';$(id).innerHTML=s.map(([v,t])=>`<div><b>${v}</b><span>${t}</span></div>`).join('')};
+/* field map: cell(r,c) gives null or {t:text, a:strength 0..1, color, b:border, title} */
+function field(id,R,C,cell,click,max=460){const w=44,el=$(id);let s='';for(let r=0;r<R;r++)for(let c=0;c<C;c++){const q=cell(r,c);const at=`x="${c*w+1.5}" y="${r*w+1.5}" width="${w-3}" height="${w-3}" rx="3"`;
+if(!q){s+=`<g data-r="${r}" data-c="${c}"><rect ${at} fill="transparent" stroke="var(--line)" stroke-dasharray="3 3"/></g>`;continue}
+s+=`<g data-r="${r}" data-c="${c}"><rect ${at} fill="var(--cell)"/>${q.a?`<rect ${at} fill="${q.color||'var(--s1)'}" opacity="${Math.min(1,q.a).toFixed(3)}"/>`:''}${q.b?`<rect ${at} fill="none" stroke="${q.b}" stroke-width="3"/>`:''}<text class="m i" x="${c*w+w/2}" y="${r*w+w/2}" style="font-size:${(''+(q.t??'')).length>2?12:15}px${q.ink?';fill:'+q.ink:''}">${q.t??''}</text>${q.title?`<title>${q.title}</title>`:''}</g>`}
+el.innerHTML=`<svg viewBox="0 0 ${C*w} ${R*w}" style="max-width:${Math.min(max,C*w)}px${click?';cursor:pointer':''}" role="img" aria-label="Field layout">${s}</svg>`;if(click)el.firstChild.onclick=e=>{const g=e.target.closest('g');if(g)click(+g.dataset.r,+g.dataset.c)}}
+let bars=(id,rows,o={})=>{const el=$(id),W=Math.max(320,Math.min(900,el.clientWidth||640)),h=30,L=o.left||150,R=64,m=o.max||Math.max(...rows.map(r=>r[1]).filter(Number.isFinite)),H=rows.length*h+6;el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${o.alt||'Bar chart'}">`+rows.map(([n,v,c],i)=>{const b=Number.isFinite(v)?Math.max(0,Math.min(1,v/m))*(W-L-R):0,rx=o.ref!=null?o.ref/m*(W-L-R):-1,tx=rx>=b-1&&rx<b+44?rx+6:b+6;return`<text class="i" x="${L-8}" y="${i*h+20}" text-anchor="end">${n}</text><rect x="${L}" y="${i*h+7}" width="${b.toFixed(1)}" height="18" rx="3" fill="${c||'var(--s1)'}"><title>${n}: ${(o.f||fmt)(v)}</title></rect><text class="i" x="${L+tx}" y="${i*h+20}">${(o.f||fmt)(v)}</text>`}).join('')+(o.ref!=null?`<line x1="${L+o.ref/m*(W-L-R)}" x2="${L+o.ref/m*(W-L-R)}" y1="2" y2="${H-2}" stroke="var(--ink)" stroke-dasharray="3 3"/>`:'')+'</svg>'};
+const live=(ids,f)=>{ids.forEach(i=>$(i).oninput=f);window.addEventListener('resize',f);f()};
+const Hi=(()=>{const M={};
+Object.assign(M,(()=>{
+// Distributions and exact tests.
+
+const mean = (x) => x.reduce((a, b) => a + b, 0) / x.length;
+const variance = (x) => {
+  const m = mean(x);
+  return x.reduce((a, b) => a + (b - m) ** 2, 0) / (x.length - 1);
+};
+
+function random(seed) {
+  let s = seed | 0;
+  return () => {
+    s = (s + 0x6d2b79f5) | 0;
+    let t = Math.imul(s ^ (s >>> 15), 1 | s);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+const normal = (u) => Math.sqrt(-2 * Math.log(1 - u())) * Math.cos(2 * Math.PI * u());
+function shuffled(list, u) {
+  const a = [...list];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(u() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function choose(n, k) {
+  let r = 1;
+  for (let i = 1; i <= k; i++) r = (r * (n - k + i)) / i;
+  return Math.round(r);
+}
+
+const logGamma = (x) => {
+  const c = [
+    76.18009172947146, -86.50532032941677, 24.01409824083091, -1.231739572450155,
+    0.1208650973866179e-2, -0.5395239384953e-5,
+  ];
+  const t = x + 5.5 - (x + 0.5) * Math.log(x + 5.5);
+  return (
+    -t +
+    Math.log(
+      (2.5066282746310005 * c.reduce((s, a, i) => s + a / (x + 1 + i), 1.000000000190015)) / x,
+    )
+  );
+};
+
+/** Chance that a chi-squared value with df degrees of freedom is larger than x. */
+function chiSquaredTail(x, df) {
+  if (x <= 0) return 1;
+  const [a, z] = [df / 2, x / 2];
+  const front = Math.exp(-z + a * Math.log(z) - logGamma(a));
+  if (z < a + 1) {
+    let [sum, term] = [1 / a, 1 / a];
+    for (let n = 1; n < 1000 && term > sum * 1e-15; n++) sum += term *= z / (a + n);
+    return 1 - front * sum;
+  }
+  let [b, c] = [z + 1 - a, 1e300];
+  let d = 1 / b;
+  let h = d;
+  for (let i = 1; i < 1000; i++) {
+    const q = -i * (i - a);
+    b += 2;
+    d = 1 / (q * d + b);
+    c = b + q / c;
+    h *= d * c;
+    if (Math.abs(d * c - 1) < 1e-14) break;
+  }
+  return front * h;
+}
+
+/** Two-sided tail of Student's t distribution, by integration. */
+function studentTail(t, df) {
+  // with t = sqrt(df) tan(a) the density becomes cos(a)^(df - 1)
+  const from = Math.atan(Math.abs(t) / Math.sqrt(df));
+  const n = 4000;
+  const area = (a, b) => {
+    let s = 0;
+    for (let i = 0; i < n; i++) s += Math.cos(a + ((i + 0.5) * (b - a)) / n) ** (df - 1);
+    return (s * (b - a)) / n;
+  };
+  return area(from, Math.PI / 2) / area(0, Math.PI / 2);
+}
+
+/** Distribution function of the normal curve. */
+const normalCdf = (x) =>
+  x < 0 ? chiSquaredTail(x * x, 1) / 2 : 1 - chiSquaredTail(x * x, 1) / 2;
+
+/**
+ * Exact test for paired differences: under the null hypothesis every sign was a coin toss.
+ * Counts all 2^n sign patterns without listing them. The differences must be multiples of `unit`.
+ */
+function signFlipTest(d, unit = 1) {
+  const w = d.map((x) => Math.round(Math.abs(x) / unit));
+  const total = w.reduce((a, b) => a + b, 0);
+  let ways = new Float64Array(total + 1); // chance of each sum of the differences that are positive
+  ways[0] = 1;
+  let top = 0;
+  for (const x of w) {
+    const next = new Float64Array(total + 1);
+    for (let s = 0; s <= top; s++) {
+      next[s] += ways[s] / 2;
+      next[s + x] += ways[s] / 2;
+    }
+    ways = next;
+    top += x;
+  }
+  const seen = Math.abs(Math.round(d.reduce((a, b) => a + b, 0) / unit));
+  let p = 0;
+  for (let s = 0; s <= total; s++) if (Math.abs(2 * s - total) >= seen) p += ways[s];
+  return p;
+}
+return{mean,variance,random,normal,shuffled,choose,chiSquaredTail,studentTail,normalCdf,signFlipTest}})());
+Object.assign(M,(()=>{
+// Historical data. Sources and licences: data/SOURCES.md
+
+/** Mercer and Hall (1911): wheat on the Great Knott field, Rothamsted 1910. 500 equal plots without
+ * any treatment, 20 rows and 25 columns, each 8 ft by 10.82 ft (1/500 acre). Pounds of grain. */
+const WHEAT_GRAIN = [
+  [
+    3.61, 4.22, 4.42, 5.09, 3.66, 4.22, 4.06, 3.97, 3.89, 4.46, 4.44, 4.52, 3.7, 4.28, 3.24, 3.29,
+    3.48, 3.49, 3.68, 3.36, 3.71, 3.54, 3.59, 3.76, 3.36,
+  ],
+  [
+    3.85, 4.28, 4.69, 5.16, 4.46, 4.41, 4.68, 4.37, 4.15, 4.91, 4.68, 5.13, 4.19, 4.41, 3.54, 3.01,
+    2.85, 3.36, 3.85, 4.15, 3.93, 3.91, 4.33, 4.21, 4.19,
+  ],
+  [
+    4.38, 4.12, 4.39, 3.92, 4.84, 3.94, 4.38, 4.24, 3.96, 4.29, 4.52, 4.19, 4.49, 3.82, 3.6, 3.14,
+    2.73, 3.09, 3.66, 3.77, 3.48, 3.76, 3.69, 3.84, 3.67,
+  ],
+  [
+    4.23, 3.87, 4.23, 4.58, 3.19, 3.49, 3.91, 4.41, 4.21, 4.61, 4.27, 4.06, 3.75, 3.91, 3.51, 3.45,
+    3.05, 3.68, 3.52, 3.91, 3.87, 3.87, 4.21, 3.68, 4.06,
+  ],
+  [
+    5.13, 3.89, 4.26, 4.32, 3.78, 3.54, 4.27, 4.12, 4.13, 4.47, 3.41, 3.55, 3.16, 3.47, 3.3, 3.39,
+    2.92, 3.23, 3.25, 3.86, 3.22, 3.69, 3.8, 3.79, 3.63,
+  ],
+  [
+    3.46, 4.42, 4.29, 4.08, 3.96, 3.96, 3.89, 4.11, 3.73, 4.03, 4.09, 3.82, 3.57, 3.43, 3.73, 3.39,
+    3.08, 3.48, 3.05, 3.65, 3.71, 3.25, 3.69, 3.43, 3.38,
+  ],
+  [
+    4.46, 4.09, 4.39, 4.31, 4.29, 4.47, 4.37, 3.44, 3.82, 4.63, 4.36, 3.79, 3.56, 3.29, 3.64, 3.6,
+    3.19, 3.8, 3.72, 3.91, 3.35, 4.11, 4.39, 3.47, 3.93,
+  ],
+  [
+    4.52, 3.79, 4.41, 4.57, 3.94, 4.47, 4.42, 3.92, 3.86, 4.77, 4.99, 3.91, 4.09, 3.05, 3.39, 3.6,
+    4.13, 3.89, 3.67, 4.54, 4.11, 4.58, 4.02, 3.93, 4.33,
+  ],
+  [
+    4.43, 3.7, 3.82, 4.45, 3.59, 4.37, 4.45, 4.08, 3.72, 4.56, 4.1, 3.07, 3.99, 3.14, 4.86, 4.36,
+    3.51, 3.47, 3.94, 4.47, 4.11, 3.97, 4.07, 3.56, 3.83,
+  ],
+  [
+    3.39, 3.64, 3.84, 4.51, 4.01, 4.21, 4.77, 3.95, 4.17, 4.39, 4.17, 4.17, 4.09, 3.29, 3.37, 3.74,
+    3.41, 3.86, 4.36, 4.54, 4.24, 4.08, 3.89, 3.47, 3.29,
+  ],
+  [
+    3.4, 3.71, 4.27, 4.42, 4.13, 4.2, 4.66, 3.61, 3.99, 4.44, 3.86, 3.99, 3.37, 3.47, 3.09, 4.2,
+    4.09, 4.07, 4.09, 3.95, 4.08, 4.03, 3.97, 2.84, 3.91,
+  ],
+  [
+    3.97, 3.61, 4.67, 4.49, 3.75, 4.11, 4.64, 2.99, 4.37, 5.02, 3.56, 3.59, 4.05, 3.96, 3.75, 4.73,
+    4.24, 4.21, 3.85, 4.41, 4.21, 3.63, 4.17, 3.44, 4.55,
+  ],
+  [
+    3.42, 3.35, 4.07, 4.66, 3.72, 3.84, 4.44, 3.4, 4.07, 4.93, 3.93, 3.04, 3.72, 3.93, 3.71, 4.76,
+    3.83, 3.71, 3.54, 3.66, 3.95, 3.84, 3.76, 3.47, 4.24,
+  ],
+  [
+    3.18, 3.5, 4.23, 4.39, 3.28, 3.56, 4.94, 4.06, 4.32, 4.86, 3.96, 3.74, 4.33, 3.77, 3.71, 4.59,
+    3.97, 4.38, 3.81, 4.06, 3.42, 3.05, 3.44, 2.78, 3.44,
+  ],
+  [
+    3.16, 3.55, 4.08, 4.73, 3.61, 3.66, 4.39, 3.84, 4.26, 4.36, 3.79, 4.09, 3.72, 3.76, 3.37, 4.01,
+    3.87, 4.35, 4.24, 3.58, 4.2, 3.94, 4.24, 3.75, 4.29,
+  ],
+  [
+    3.63, 4.27, 4.92, 4.64, 3.76, 4.1, 4.4, 4.17, 3.67, 5.07, 3.83, 3.63, 3.74, 4.14, 3.7, 3.92,
+    3.79, 4.29, 4.22, 3.74, 3.55, 3.67, 3.57, 3.96, 4.31,
+  ],
+  [
+    3.9, 4.64, 4.05, 4.04, 3.49, 3.91, 4.52, 4.52, 3.05, 4.59, 4.01, 3.34, 4.06, 3.19, 3.75, 4.54,
+    3.97, 3.77, 4.3, 4.1, 3.81, 3.89, 3.32, 3.46, 3.64,
+  ],
+  [
+    4.51, 4.29, 4.4, 4.69, 3.77, 4.46, 4.76, 3.76, 3.3, 3.67, 3.94, 4.07, 3.73, 4.58, 3.64, 4.07,
+    3.44, 3.53, 4.2, 4.31, 4.33, 3.66, 3.59, 3.97, 4.38,
+  ],
+  [
+    4.07, 4.21, 4.15, 4.64, 4.03, 3.74, 4.56, 4.27, 4.03, 4.5, 3.97, 4.19, 4.05, 3.97, 3.61, 3.82,
+    3.44, 3.92, 4.26, 4.36, 3.69, 3.53, 3.14, 4.09, 3.94,
+  ],
+  [
+    3.63, 4.15, 4.06, 5.13, 3.04, 4.48, 4.75, 4.04, 4.14, 4, 4.37, 4.02, 4.58, 3.92, 3.64, 3.66,
+    3.57, 3.51, 4.27, 3.72, 3.36, 3.17, 2.97, 4.23, 4.53,
+  ],
+];
+/** The same plots, pounds of straw. */
+const WHEAT_STRAW = [
+  [
+    6.2, 7.65, 8.45, 8.72, 7.09, 7.72, 7.06, 7.53, 7.36, 6.91, 6.87, 8.17, 6.8, 6.97, 5.95, 5.58,
+    5.52, 5.82, 6.76, 6.08, 6.35, 6.21, 4.66, 6.36, 6.33,
+  ],
+  [
+    6.59, 7.03, 8.06, 8.78, 7.54, 8.15, 7.51, 7.19, 7.47, 7.96, 8.07, 8.31, 6.93, 6.78, 5.58, 5.68,
+    4.96, 6.14, 6.15, 6.85, 6.57, 6.09, 6.04, 6.98, 6.93,
+  ],
+  [
+    6.72, 7.38, 7.55, 6.7, 8.85, 6.75, 7.43, 7.32, 7.04, 6.96, 7.73, 7.3, 7.57, 6.37, 6.34, 5.48,
+    4.77, 5.41, 5.84, 6.98, 6.14, 6.11, 5.43, 6.35, 6.33,
+  ],
+  [
+    6.89, 6.82, 7.14, 7.73, 6.06, 6.63, 7.34, 7.53, 7.41, 7.51, 7.17, 7, 6.31, 6.21, 5.99, 6.05,
+    7.64, 5.82, 5.85, 6.71, 6.13, 7.5, 5.48, 6.01, 6.88,
+  ],
+  [
+    8.37, 7.05, 6.99, 6.93, 6.72, 6.46, 7.79, 7.32, 7.24, 7.84, 5.96, 6.7, 5.84, 5.84, 5.7, 5.8,
+    4.95, 5.33, 5.25, 6.64, 5.4, 5.93, 5.7, 6.21, 5.99,
+  ],
+  [
+    8.85, 5.2, 7.52, 6.67, 6.54, 7.1, 6.86, 7.58, 6.89, 7.16, 7.03, 7.3, 6.55, 5.38, 8.58, 6.42,
+    5.42, 5.52, 5.2, 6.6, 6.29, 6.37, 5.18, 5.82, 5.68,
+  ],
+  [
+    7.16, 7.22, 7.73, 7.31, 7.08, 8.15, 7.69, 6.62, 7.05, 7.87, 7.39, 6.33, 6.69, 5.71, 6.36, 5.84,
+    5.87, 6.14, 6.34, 6.96, 6.27, 6.64, 6.11, 5.78, 6.07,
+  ],
+  [
+    7.1, 6.33, 7.03, 7.93, 7.06, 8.53, 8.02, 6.7, 7.2, 7.67, 7.82, 7.34, 7.72, 5.7, 5.86, 6.27,
+    6.87, 6.23, 6.2, 7.33, 6.64, 6.79, 6.35, 5.69, 7.11,
+  ],
+  [
+    7.07, 6.17, 6.87, 7.17, 6.53, 8.75, 8.74, 7.17, 7.28, 7.73, 6.9, 6.12, 7.13, 5.05, 6.39, 7.26,
+    6.11, 5.9, 6.68, 7.84, 6.95, 6.47, 5.8, 6.38, 6.29,
+  ],
+  [
+    5.61, 6.3, 6.6, 7.86, 7.18, 8.23, 8.23, 7.11, 7.52, 7.73, 7.2, 7.08, 7.28, 5.71, 6.44, 8.63,
+    5.78, 6.14, 7.39, 7.46, 7.2, 6.54, 5.98, 5.84, 5.65,
+  ],
+  [
+    5.66, 6.29, 7.17, 6.95, 7.31, 6.86, 7.59, 6.33, 7.26, 7.75, 6.14, 6.26, 6.25, 5.78, 5.47, 6.49,
+    6.16, 6.18, 5.47, 6.11, 7, 5.72, 5.65, 4.1, 5.96,
+  ],
+  [
+    6.03, 6.01, 7.64, 6.95, 5.94, 6.83, 7.92, 5.07, 7.25, 8.23, 5.75, 6.03, 6.82, 6.35, 5.12, 8.64,
+    6.45, 6.29, 6.15, 6.15, 6.04, 5.81, 5.58, 4.81, 6.32,
+  ],
+  [
+    5.52, 5.71, 7.05, 7.28, 5.78, 6.1, 7.5, 5.97, 6.99, 7.57, 6.13, 4.96, 5.97, 6.07, 5.79, 6.49,
+    6.29, 5.91, 5.21, 5.78, 5.92, 5.66, 5.24, 5.59, 7.26,
+  ],
+  [
+    5.32, 5.87, 7.02, 6.98, 4.97, 6.06, 8.06, 6.81, 7.37, 7.51, 6.23, 6.38, 6.79, 5.48, 5.66, 7.28,
+    6.03, 6.24, 5.69, 6.25, 5.45, 4.57, 4.56, 4.28, 5.68,
+  ],
+  [
+    5.59, 6.45, 7.04, 7.98, 5.89, 6.15, 7.36, 6.28, 7.61, 5.58, 5.46, 6.1, 6.03, 5.49, 5, 5.99,
+    5.57, 6.09, 5.88, 5.61, 5.92, 5.87, 5.82, 5.5, 6.15,
+  ],
+  [
+    5.93, 7.73, 8.58, 7.86, 6.05, 6.77, 7.91, 7.33, 7.33, 8.05, 6.36, 6.43, 6.13, 5.98, 7.67, 6.14,
+    5.33, 5.58, 6.15, 5.76, 5.89, 5.45, 5.24, 5.6, 6.56,
+  ],
+  [
+    6.91, 8.23, 7.89, 6.66, 5.7, 6.46, 7.6, 7.29, 5.82, 5.41, 5.99, 5.6, 6.19, 6.56, 4.62, 7.08,
+    6.03, 5.79, 5.95, 5.96, 6.13, 5.92, 4.62, 5.41, 6.55,
+  ],
+  [
+    7.05, 7.71, 7.35, 7.5, 6.17, 6.98, 8.18, 5.93, 5.95, 6.2, 6.18, 6.37, 6.02, 7.23, 5.86, 6.74,
+    5.56, 4.91, 6.55, 6.44, 6.17, 6.15, 5.41, 6.28, 7.49,
+  ],
+  [
+    6.24, 7.29, 7.41, 7.8, 6.34, 6.63, 7.88, 6.35, 6.91, 6.5, 6.09, 6.43, 6.57, 6.03, 5.58, 5.8, 5,
+    5.83, 8.61, 6.14, 5.56, 5.09, 5.11, 5.91, 5.68,
+  ],
+  [
+    6.37, 6.85, 7.19, 7.99, 4.71, 6.08, 7.31, 6.08, 6.98, 5.87, 6.75, 6.1, 7.23, 6.33, 5.11, 5.96,
+    5.12, 5.05, 6.54, 5.47, 4.76, 4.95, 4.53, 6.08, 6.78,
+  ],
+];
+
+/** Student (1923): barley varieties Archer and Goldthorpe on Irish farms, 1901 to 1906.
+ * [year, farmer, place, Archer, Goldthorpe], yield in stones (14 lb) per acre. */
+const BARLEY = [
+  [1901, "Dwan", "Thurles", 242, 222],
+  [1901, "Hawkins", "Whitegate", 163, 124],
+  [1901, "McCarthy", "Ballinacurra", 180, 112],
+  [1901, "Wolfe", "Nenagh", 176, 160],
+  [1902, "Gorman", "Enniscorthy", 181, 190],
+  [1902, "Hawkins", "Whitegate", 224, 208],
+  [1902, "McCarthy", "Ballinacurra", 198, 190],
+  [1902, "Nunn", "Castlebridge", 179, 180],
+  [1902, "Willington", "Birr", 198, 147],
+  [1902, "Wolfe", "Nenagh", 194, 214],
+  [1903, "Gorman", "Arnestown", 85, 123],
+  [1903, "Hawkins", "Whitegate", 140, 117],
+  [1903, "Kearney", "Greenore", 179, 125],
+  [1903, "McCarthy", "Ballinacurra", 106, 116],
+  [1903, "Nunn", "Castlebridge", 199, 159],
+  [1903, "Quinn", "Carlingford", 188, 147],
+  [1903, "Willington", "Birr", 157, 128],
+  [1903, "Wolfe", "Nenagh", 130, 135],
+  [1904, "Allardyce", "Monasterevan", 167, 165],
+  [1904, "Hawkins", "Whitegate", 171, 164],
+  [1904, "Kearney", "Carlingford", 128, 151],
+  [1904, "Kelly", "Portarlington", 193, 179],
+  [1904, "McCarthy", "Ballinacurra", 164, 190],
+  [1904, "Nunn", "Castlebridge", 146, 100],
+  [1904, "Roche", "NewRoss", 130, 112],
+  [1904, "Segrave", "Dunleer", 193, 183],
+  [1904, "Willington", "Birr", 179, 190],
+  [1904, "Wolfe", "Nenagh", 211, 184],
+  [1905, "Dooley", "NewRoss", 208, 218],
+  [1905, "Hawkins", "Whitegate", 187, 181],
+  [1905, "Kearney", "Carlingford", 230, 180],
+  [1905, "Kelly", "Portarlington", 193, 168],
+  [1905, "Luttrell", "Monasterevan", 232, 205],
+  [1905, "Matthews", "Tullamore", 220, 170],
+  [1905, "McCarthy", "Ballinacurra", 200, 209],
+  [1905, "Nunn", "Castlebridge", 182, 182],
+  [1905, "Segrave", "Dunleer", 231, 200],
+  [1905, "Willington", "Birr", 235, 216],
+  [1905, "Wolfe", "Nenagh", 230, 250],
+  [1906, "Dooley", "NewRoss", 227, 197],
+  [1906, "Hawkins", "Whitegate", 169, 142],
+  [1906, "Kearney", "Carlingford", 187, 204],
+  [1906, "Luttrell", "Monasterevan", 154, 169],
+  [1906, "Matthews", "Tullamore", 142, 139],
+  [1906, "McCarthy", "Ballinacurra", 158, 155],
+  [1906, "Mulhall", "Monasterevan", 200, 222],
+  [1906, "Nunn", "Castlebridge", 186, 169],
+  [1906, "Segrave", "Dunleer", 230, 214],
+  [1906, "Tennant", "Bagnalstown", 244, 222],
+  [1906, "Willington", "Birr", 175, 159],
+  [1906, "Wolfe", "Nenagh", 188, 141],
+];
+
+/** Broadbalk, Rothamsted: tonnes of wheat grain per hectare, every year from 1852 to 1925. */
+const BROADBALK = {
+  P02: [
+    1.92, 1.26, 3, 2.51, 2.55, 2.9, 2.82, 2.54, 2.09, 2.47, 2.74, 3.23, 2.91, 2.67, 2.32, 1.97,
+    2.92, 2.53, 2.64, 2.8, 2.29, 1.82, 2.72, 2.12, 1.73, 1.66, 2.12, 1.19, 2.66, 2.14, 2.25, 2.52,
+    2.36, 2.82, 2.61, 2.51, 2.61, 2.75, 3.49, 3.22, 2.37, 2.52, 3.23, 3.17, 3.26, 2.72, 3.03, 3.02,
+    2.36, 2.83, 2.76, 2.07, 1.63, 3.02, 3.27, 2.75, 2.97, 2.78, 2.19, 2.84, 1.39, 1.7, 2.26, 2.78,
+    2.01, 1.23, 2.87, 2.12, 2.39, 2.23, 2.73, 1.51, 1.01, 1.34,
+  ],
+  P03: [
+    0.97, 0.45, 1.61, 1.26, 1.37, 1.43, 1.32, 1.23, 0.84, 0.89, 1.18, 1.33, 1.21, 0.98, 0.91, 0.61,
+    1.23, 0.97, 1.1, 0.74, 0.8, 0.81, 0.8, 0.6, 0.59, 0.63, 0.87, 0.36, 0.81, 0.91, 0.77, 0.96,
+    0.93, 0.95, 0.65, 0.98, 0.7, 0.86, 1.32, 0.88, 0.68, 0.78, 1.25, 0.79, 1.19, 0.69, 0.92, 0.86,
+    0.86, 0.85, 0.9, 0.54, 0.32, 1.4, 1.14, 0.69, 0.91, 0.68, 0.57, 0.94, 0.35, 0.39, 0.45, 0.99,
+    0.84, 0.62, 0.85, 0.73, 0.66, 0.76, 0.63, 0.32, 0.17, 0.46,
+  ],
+  P05: [
+    1.18, 0.67, 1.74, 1.29, 1.35, 1.64, 1.35, 1.43, 1.03, 1.19, 1.24, 1.45, 1.22, 1.03, 0.94, 0.65,
+    1.27, 1.06, 1.35, 0.87, 0.94, 0.85, 0.89, 0.66, 0.72, 0.77, 1.01, 0.43, 1.21, 0.9, 0.87, 1.13,
+    1.1, 1.02, 0.8, 1.02, 0.84, 1.05, 1.32, 0.79, 0.73, 1.02, 1.55, 1.11, 1.45, 0.93, 1.03, 0.94,
+    0.92, 1.06, 1.07, 0.58, 0.51, 1.84, 1.3, 0.88, 1.21, 0.78, 0.77, 1.12, 0.44, 0.52, 0.74, 1.27,
+    1.24, 0.69, 0.75, 0.73, 0.63, 0.65, 0.75, 0.31, 0.3, 0.52,
+  ],
+  P06: [
+    1.45, 1.15, 2.48, 2, 1.95, 2.47, 2.06, 2.05, 1.42, 2, 1.97, 2.83, 2.24, 1.8, 1.45, 1.12, 2.06,
+    1.47, 2.22, 1.22, 1.46, 1.08, 1.74, 1.19, 1.14, 0.98, 1.62, 0.77, 1.87, 1.52, 1.64, 2, 1.85,
+    1.52, 1.56, 1.65, 1.63, 1.59, 2.45, 1.76, 1.58, 1.42, 2.75, 1.56, 2.15, 1.43, 1.55, 1.34, 1.37,
+    1.61, 1.75, 1.23, 0.84, 2.47, 2.14, 1.74, 1.65, 1.3, 1.32, 1.32, 0.21, 0.86, 1.31, 2.11, 1.38,
+    1.42, 1.3, 1.38, 1.12, 1.14, 1.14, 0.57, 0.71, 0.76,
+  ],
+  P07: [
+    1.83, 1.53, 3.3, 2.37, 2.55, 3.19, 2.79, 2.35, 1.8, 2.49, 2.5, 3.91, 3.36, 2.89, 2.12, 1.59,
+    2.77, 1.97, 2.94, 1.69, 2.17, 1.48, 2.74, 1.89, 1.77, 1.36, 2.31, 1.18, 2.41, 1.92, 2.52, 2.67,
+    2.78, 2.21, 2.5, 2.1, 2.46, 2.12, 3.06, 2.72, 2.26, 1.48, 3.49, 2.31, 2.76, 2.09, 2.18, 2.22,
+    2.09, 2.12, 2.53, 1.83, 1.43, 3.15, 2.92, 2.54, 2.49, 2.08, 1.96, 1.98, 0.57, 1.27, 1.85, 2.68,
+    1.85, 1.81, 2.09, 2.24, 1.95, 1.57, 1.84, 1.15, 1.64, 1.38,
+  ],
+  P08: [
+    1.88, 1.55, 3.52, 2.28, 2.75, 3.47, 3, 2.28, 1.99, 2.51, 2.76, 4.05, 3.69, 3.18, 2.3, 2.19,
+    3.29, 2.35, 3.32, 2.07, 2.6, 1.84, 2.86, 2.17, 2.21, 1.69, 2.77, 1.51, 2.47, 2.2, 2.6, 3.12,
+    3.19, 2.6, 3.02, 2.5, 2.48, 2.41, 3.13, 2.65, 2.7, 1.58, 3.54, 2.92, 3.33, 2.73, 2.28, 2.78,
+    3.08, 3, 2.94, 2.37, 1.8, 3.19, 3.66, 2.67, 3.47, 2.59, 2.16, 2.83, 0.81, 2, 2.2, 2.98, 1.76,
+    2.13, 2.39, 2.6, 2.2, 1.7, 1.86, 1.36, 1.76, 1.43,
+  ],
+  P10: [
+    1.49, 0.86, 2.66, 1.73, 1.81, 2.24, 1.8, 1.52, 1.1, 1.06, 1.71, 3.05, 2.52, 2.01, 1.98, 1.32,
+    1.95, 1.34, 1.63, 0.75, 1.37, 1.36, 1.77, 0.96, 0.88, 1.2, 2, 0.36, 0.8, 1.36, 1.81, 1.57, 1.98,
+    1.67, 1.15, 1.55, 0.85, 0.91, 1.87, 1.6, 0.84, 0.61, 2.18, 0.71, 1.65, 1.24, 1.6, 1.66, 1.37,
+    1.47, 1.64, 0.91, 0.74, 1.33, 1.77, 2.04, 1.66, 0.87, 1.17, 1.76, 0.24, 0.86, 0.98, 1.63, 1.33,
+    0.93, 1.33, 1.23, 1.11, 1.23, 0.79, 0.69, 0.43, 1.08,
+  ],
+  P13: [
+    1.66, 1.53, 3.23, 2.26, 2.27, 3.06, 2.68, 2.31, 1.78, 2.51, 2.23, 3.86, 3.18, 2.71, 1.81, 1.68,
+    2.82, 1.94, 2.73, 2.16, 2.17, 1.59, 2.58, 1.93, 1.82, 1.27, 2.13, 1.21, 2.3, 1.92, 2.33, 2.52,
+    2.43, 1.91, 2.63, 1.91, 2.27, 1.82, 3.17, 2.59, 2.11, 1.2, 3.39, 2.07, 2.48, 2, 2.01, 1.87, 2,
+    2.11, 2.59, 1.86, 1.52, 3.05, 3.18, 2.55, 2.64, 2.2, 1.93, 2.27, 0.52, 1.44, 1.49, 2.6, 1.61,
+    1.97, 1.9, 2.06, 2.02, 1.35, 1.62, 1.05, 0.99, 1.63,
+  ],
+};
+const BROADBALK_TREATMENTS = {
+  P02: "farmyard manure",
+  P03: "nothing",
+  P05: "minerals, no nitrogen",
+  P06: "minerals, 48 kg nitrogen",
+  P07: "minerals, 96 kg nitrogen",
+  P08: "minerals, 144 kg nitrogen",
+  P13: "96 kg nitrogen, P and K",
+  P10: "96 kg nitrogen only",
+};
+
+/** Mendel (1866): second generation of seven crosses, [trait, dominant, recessive]. */
+const PEAS = [
+  ["round or wrinkled seeds", 5474, 1850],
+  ["yellow or green seeds", 6022, 2001],
+  ["coloured or white flowers", 705, 224],
+  ["inflated or constricted pods", 882, 299],
+  ["green or yellow pods", 428, 152],
+  ["flowers along the stem or at the top", 651, 207],
+  ["long or short stems", 787, 277],
+];
+/** Mendel (1866): dominant plants tested by ten offspring each, [trait, pure, mixed]. */
+const PEAS_TESTED = [
+  ["flower and seed coat colour", 36, 64],
+  ["pod shape", 29, 71],
+  ["pod colour", 40, 60],
+  ["pod colour, repeated", 35, 65],
+  ["flower position", 33, 67],
+  ["stem length", 28, 72],
+];
+return{WHEAT_GRAIN,WHEAT_STRAW,BARLEY,BROADBALK,BROADBALK_TREATMENTS,PEAS,PEAS_TESTED}})());
+Object.assign(M,(()=>{
+// Four experiments, each with the calculation of its time and the questions of today.
+const {choose, chiSquaredTail, mean, normal, normalCdf, random, shuffled, signFlipTest, studentTail, variance}=M;
+const {BARLEY, PEAS, PEAS_TESTED, WHEAT_GRAIN}=M;
+
+const range = (n) => Array.from({ length: n }, (_, i) => i);
+
+// ---------------------------------------------------------------- 1. The lady tasting tea
+
+/** Chance of k right choices, if n of 2n cups had the milk first and she picks n by guessing. */
+const teaChance = (n, k) => choose(n, k) ** 2 / choose(2 * n, n);
+
+/**
+ * Three ways to serve 2n cups.
+ * 'fixed': n of each kind, she knows that. 'coin': a coin for each cup. 'pairs': n pairs, one of each.
+ * The skill is the chance that she is right about a single cup without further help.
+ */
+function teaTest(way, cups, skill, { draws = 20000, seed = 1, alpha = 0.05 } = {}) {
+  const n = cups / 2;
+  // number of right answers that is needed, from the exact chance of guessing
+  const chance =
+    way === "fixed"
+      ? range(n + 1).map((k) => teaChance(n, k))
+      : way === "pairs"
+        ? range(n + 1).map((k) => choose(n, k) / 2 ** n)
+        : range(cups + 1).map((k) => choose(cups, k) / 2 ** cups);
+  let need = chance.length;
+  let p = 0;
+  while (need > 0 && p + chance[need - 1] <= alpha) p += chance[--need];
+  const u = random(seed);
+  // each cup gives an impression, milk first is higher by d; skill = normalCdf(d / 2)
+  let [lo, hi] = [0, 8];
+  for (let i = 0; i < 40; i++) {
+    const m = (lo + hi) / 2;
+    if (normalCdf(m / 2) < skill) lo = m;
+    else hi = m;
+  }
+  const d = skill <= 0.5 ? 0 : lo;
+  let found = 0;
+  if (need < chance.length)
+    for (let k = 0; k < draws; k++) {
+      let right = 0;
+      if (way === "coin") for (let i = 0; i < cups; i++) right += normal(u) + d / 2 > 0;
+      else if (way === "pairs") for (let i = 0; i < n; i++) right += d + Math.SQRT2 * normal(u) > 0;
+      else {
+        const milk = range(n).map(() => d + normal(u));
+        const all = [...milk, ...range(n).map(() => normal(u))].sort((a, b) => b - a);
+        right = milk.filter((x) => x >= all[n - 1]).length;
+      }
+      found += right >= need;
+    }
+  return { need, best: chance.length - 1, level: p, power: found / draws, perfect: chance.at(-1) };
+}
+
+// ---------------------------------------------------------------- 2. Barley for Guinness
+
+/** Paired differences Archer - Goldthorpe, and what they would be worth without the pairs. */
+function barley(rows = BARLEY) {
+  const d = rows.map((r) => r[3] - r[4]);
+  const n = d.length;
+  const paired = Math.sqrt(variance(d) / n);
+  const apart = Math.sqrt((variance(rows.map((r) => r[3])) + variance(rows.map((r) => r[4]))) / n);
+  const t = mean(d) / paired;
+  return {
+    n,
+    difference: mean(d),
+    sePaired: paired,
+    seApart: apart,
+    t,
+    p: studentTail(t, n - 1),
+    pExact: signFlipTest(d),
+    /** farms without pairs that give the precision of one farm with a pair */
+    farmsForOnePair: (apart / paired) ** 2,
+  };
+}
+
+// ---------------------------------------------------------------- 3. Rothamsted
+
+/** Sums of h x w neighbouring small plots. */
+const combine = (Y, h, w) =>
+  range(Math.floor(Y.length / h)).map((i) =>
+    range(Math.floor(Y[0].length / w)).map((j) => {
+      let s = 0;
+      for (let a = 0; a < h; a++) for (let b = 0; b < w; b++) s += Y[i * h + a][j * w + b];
+      return s / (h * w);
+    }),
+  );
+
+/** Layouts of n treatments on an n x n field. Each call draws a new one. */
+const LAYOUTS = {
+  strips: {
+    name: "one long strip each",
+    year: 1843,
+    make: (n, u) => {
+      const t = shuffled(range(n), u);
+      return range(n).map(() => t.slice());
+    },
+  },
+  diagonal: {
+    name: "systematic diagonal",
+    year: 1910,
+    make: (n, u) => {
+      const t = shuffled(range(n), u);
+      const step = n % 2 && n % 3 ? 2 : 1; // knight's move where it exists
+      return range(n).map((i) => range(n).map((j) => t[(j + step * i) % n]));
+    },
+  },
+  random: {
+    name: "completely random",
+    year: 1925,
+    make: (n, u) => {
+      const t = shuffled(
+        range(n * n).map((i) => i % n),
+        u,
+      );
+      return range(n).map((i) => t.slice(i * n, i * n + n));
+    },
+  },
+  blocks: {
+    name: "random blocks",
+    year: 1925,
+    make: (n, u) => range(n).map(() => shuffled(range(n), u)),
+  },
+  latin: {
+    name: "Latin square",
+    year: 1925,
+    make: (n, u) => {
+      const [r, c, t] = [0, 1, 2].map(() => shuffled(range(n), u));
+      return r.map((i) => c.map((j) => t[(i + j) % n]));
+    },
+  },
+};
+
+/** Treatment means of one layout. No treatment was given, so all differences are error. */
+function apparent(Y, layout) {
+  const n = Y.length;
+  const s = new Array(n).fill(0);
+  layout.forEach((r, i) => r.forEach((t, j) => (s[t] += Y[i][j] / n)));
+  return s;
+}
+
+/** Root mean square of a difference between two treatments that do not differ, over many draws. */
+function layoutError(Y, kind, draws = 4000, seed = 1) {
+  const u = random(seed);
+  let s = 0;
+  for (let k = 0; k < draws; k++) s += 2 * variance(apparent(Y, LAYOUTS[kind].make(Y.length, u)));
+  return Math.sqrt(s / draws);
+}
+
+/** The same for random layouts without drawing: from the analysis of variance of the field. */
+function layoutErrorExact(Y, kind) {
+  const n = Y.length;
+  const all = Y.flat();
+  const m = mean(all);
+  const ss = all.reduce((a, y) => a + (y - m) ** 2, 0);
+  const rows = Y.reduce((a, r) => a + n * (mean(r) - m) ** 2, 0);
+  const cols = range(n).reduce((a, j) => a + n * (mean(Y.map((r) => r[j])) - m) ** 2, 0);
+  const ms = {
+    random: ss / (n * n - 1),
+    blocks: (ss - rows) / (n * (n - 1)),
+    latin: (ss - rows - cols) / (n - 1) ** 2,
+    strips: cols / (n - 1),
+  }[kind];
+  return ms === undefined ? NaN : Math.sqrt((2 * ms) / n);
+}
+
+/** Difference of the means of any two strips of a field, root mean square: one trial, no replicate. */
+function stripError(Y = WHEAT_GRAIN) {
+  return Math.sqrt(2 * variance(range(Y[0].length).map((j) => mean(Y.map((r) => r[j])))));
+}
+
+function cholesky(V) {
+  const n = V.length;
+  const L = V.map((r) => new Float64Array(r.length));
+  for (let i = 0; i < n; i++)
+    for (let j = 0; j <= i; j++) {
+      let s = V[i][j];
+      for (let k = 0; k < j; k++) s -= L[i][k] * L[j][k];
+      L[i][j] = i === j ? Math.sqrt(Math.max(s, 1e-12)) : s / L[j][j];
+    }
+  return L;
+}
+/** Solve L z = b for a lower triangular matrix. */
+function forward(L, b) {
+  const z = new Float64Array(b.length);
+  for (let i = 0; i < b.length; i++) {
+    let s = b[i];
+    for (let k = 0; k < i; k++) s -= L[i][k] * z[k];
+    z[i] = s / L[i][i];
+  }
+  return z;
+}
+
+/**
+ * How alike are neighbouring plots? Correlation a^|rows| b^|columns| plus a part without
+ * correlation, chosen by restricted maximum likelihood from a grid of values.
+ */
+function neighbourhood(Y) {
+  const [R, C] = [Y.length, Y[0].length];
+  const y = Y.flat();
+  const n = y.length;
+  let best = null;
+  const matrix = (a, b, own) =>
+    range(n).map((i) =>
+      range(n).map((j) => {
+        if (i === j) return 1;
+        const [dr, dc] = [Math.abs(((i / C) | 0) - ((j / C) | 0)), Math.abs((i % C) - (j % C))];
+        return (1 - own) * a ** dr * b ** dc;
+      }),
+    );
+  for (const a of [0, 0.3, 0.5, 0.7, 0.8, 0.9, 0.95])
+    for (const b of [0, 0.3, 0.5, 0.7, 0.8, 0.9, 0.95])
+      for (const own of [0, 0.2, 0.4, 0.6, 0.8]) {
+        const L = cholesky(matrix(a, b, own));
+        const [o, z] = [forward(L, new Array(n).fill(1)), forward(L, y)];
+        const oo = o.reduce((s, x) => s + x * x, 0);
+        const m = o.reduce((s, x, i) => s + x * z[i], 0) / oo;
+        const s2 = z.reduce((s, x, i) => s + (x - m * o[i]) ** 2, 0) / (n - 1);
+        const f =
+          2 * L.reduce((s, r, i) => s + Math.log(r[i]), 0) + (n - 1) * Math.log(s2) + Math.log(oo);
+        if (!best || f < best.f - 1e-9) best = { f, rows: a, columns: b, own, L };
+      }
+  return { ...best, size: [R, C] };
+}
+
+/** Trials on a grid of plots: rows of n plots are the blocks. */
+const gridBlocks = (R, C, n, u) =>
+  range(R).map(() => range(C / n).flatMap(() => shuffled(range(n), u)));
+const gridRandom = (R, C, n, u) => {
+  const t = shuffled(
+    range(R * C).map((i) => i % n),
+    u,
+  );
+  return range(R).map((i) => t.slice(i * C, i * C + C));
+};
+
+/**
+ * Error of a treatment difference on a grid of plots, for n treatments that do not differ.
+ * analysis: 'means' (block means removed by the design itself) or 'neighbours' (generalised least
+ * squares with the correlation found by `neighbourhood`).
+ */
+function gridError(
+  Y,
+  n,
+  { make = gridBlocks, analysis = "means", draws = 1000, seed = 1, near } = {},
+) {
+  const u = random(seed);
+  const [R, C] = [Y.length, Y[0].length];
+  const y = Y.flat();
+  const fit = analysis === "neighbours" ? (near ?? neighbourhood(Y)) : null;
+  const z = fit && forward(fit.L, y);
+  let total = 0;
+  for (let k = 0; k < draws; k++) {
+    const t = make(R, C, n, u).flat();
+    let effect;
+    if (!fit) {
+      effect = new Array(n).fill(0);
+      t.forEach((a, i) => (effect[a] += (n * y[i]) / y.length));
+    } else {
+      const X = range(n).map((a) =>
+        forward(
+          fit.L,
+          t.map((b) => +(a === b)),
+        ),
+      );
+      const A = X.map((p) => X.map((q) => p.reduce((s, x, i) => s + x * q[i], 0)));
+      const b = X.map((p) => p.reduce((s, x, i) => s + x * z[i], 0));
+      // small system: Gaussian elimination
+      for (let c = 0; c < n; c++)
+        for (let r = c + 1; r < n; r++) {
+          const f = A[r][c] / A[c][c];
+          for (let j = c; j < n; j++) A[r][j] -= f * A[c][j];
+          b[r] -= f * b[c];
+        }
+      effect = new Array(n);
+      for (let r = n - 1; r >= 0; r--) {
+        let s = b[r];
+        for (let j = r + 1; j < n; j++) s -= A[r][j] * effect[j];
+        effect[r] = s / A[r][r];
+      }
+    }
+    total += 2 * variance(effect);
+  }
+  return Math.sqrt(total / draws);
+}
+
+// ---------------------------------------------------------------- 4. Mendel's peas
+
+const chi = (dom, rec, share) => {
+  const n = dom + rec;
+  return (dom - share * n) ** 2 / (share * n) + (rec - (1 - share) * n) ** 2 / ((1 - share) * n);
+};
+
+/** Fit of the seven crosses to 3 : 1. `closer` is the chance of an even better fit by luck. */
+function peas(rows = PEAS) {
+  const list = rows.map(([trait, a, b]) => ({
+    trait,
+    ratio: a / b,
+    n: a + b,
+    chi: chi(a, b, 0.75),
+  }));
+  const total = list.reduce((s, r) => s + r.chi, 0);
+  return { list, total, df: rows.length, closer: 1 - chiSquaredTail(total, rows.length) };
+}
+
+/** Chance that a mixed plant looks pure, because all its k offspring show the dominant trait. */
+const looksPure = (k) => 0.75 ** k;
+
+/** Mendel's test of 600 plants with k = 10: he compared with 1 : 2, but mixed plants slip through. */
+function peasTested(rows = PEAS_TESTED, k = 10) {
+  const pure = rows.reduce((s, r) => s + r[1], 0);
+  const mixed = rows.reduce((s, r) => s + r[2], 0);
+  const n = pure + mixed;
+  const expected = (1 + 2 * looksPure(k)) / 3;
+  const [a, b] = [chi(pure, mixed, 1 / 3), chi(pure, mixed, expected)];
+  return {
+    pure,
+    mixed,
+    expected,
+    chiSimple: a,
+    chiCorrect: b,
+    pSimple: chiSquaredTail(a, 1),
+    pCorrect: chiSquaredTail(b, 1),
+  };
+}
+
+/**
+ * How many offspring should each plant have? Standard error of the estimated share of pure plants
+ * for a garden with room for `room` plants, each tested plant costing k + 1 places.
+ */
+function offspringError(k, room = 6600, share = 1 / 3) {
+  const q = looksPure(k);
+  const seen = share + (1 - share) * q;
+  return Math.sqrt((seen * (1 - seen)) / (room / (k + 1))) / (1 - q);
+}
+return{teaChance,teaTest,barley,combine,LAYOUTS,apparent,layoutError,layoutErrorExact,stripError,neighbourhood,gridBlocks,gridRandom,gridError,peas,looksPure,peasTested,offspringError}})());
+return M})();
+const TH=.45359237/(4046.8564224/500)/.1;
+/* tea */
+let cups=[],mine=[],shown=false,ts=Math.floor(Math.random()*1e6);
+const cup=(c,o)=>`<svg viewBox="0 0 80 74" aria-hidden="true"><path d="M14 22h46v16a20 20 0 0 1-20 20h-6a20 20 0 0 1-20-20z" fill="var(--bg)" stroke="var(--grey)" stroke-width="2"/><path d="M60 27h5a7 7 0 0 1 0 16h-6" fill="none" stroke="var(--grey)" stroke-width="2"/><ellipse cx="37" cy="23" rx="22" ry="5" fill="${c}"/><path d="M12 64h50" stroke="var(--grey)" stroke-width="2"/>${o||''}</svg>`;
+function newCups(){cups=Hi.shuffled([1,1,1,1,0,0,0,0],Hi.random(++ts));mine=[];shown=false;tea()}
+function tea(){$('cups').innerHTML=cups.map((m,i)=>`<button data-i="${i}" class="${mine.includes(i)?'on':''}" aria-label="Cup ${i+1}${mine.includes(i)?', chosen':''}">${cup('#b9814f',shown?`<text x="37" y="45" text-anchor="middle" style="font-size:12px;fill:${m===(mine.includes(i)?1:0)?'var(--s3)':'var(--s2)'}">${m?'milk':'tea'}</text>`:'')}</button>`).join('');$('cups').querySelectorAll('button').forEach(b=>b.onclick=()=>{if(shown)return;const i=+b.dataset.i;mine=mine.includes(i)?mine.filter(x=>x!==i):[...mine,i];if(mine.length===4)shown=true;tea()});
+const k=mine.filter(i=>cups[i]).length,ch=range(5).map(j=>Hi.teaChance(4,j));$('tsay').textContent=shown?`${k} of 4 right. `+(k===4?'Only 1 guess in 70 does that. Fisher would believe you.':k===3?'A guesser gets 3 or more right in 17 of 70 cases. That convinces nobody.':'That is what guessing looks like.'):`Milk first in which cups? Choose ${4-mine.length} more.`;
+bars('tdist',ch.map((c,j)=>[j+' right',100*c,shown&&j===k?'var(--s2)':'var(--grey)']),{left:70,max:60,f:v=>fmt(v*.7,0)+' of 70'})}
+$('tnew').onclick=newCups;
+function twhat(){const w=$('tway').value,n=val('tn'),s=val('ts')/100,r=Hi.teaTest(w,n,s,{draws:6000});out('tn',n);out('ts',val('ts')+' %');const no=r.need>r.best;stats('tst',[[no?'never':`${r.need} of ${r.best}`,w==='pairs'?'right pairs needed':'right answers needed'],[fmt(100*r.power,0)+' %','chance that she convinces us']]);let m=n;const f=c=>Hi.teaTest(w,c,s,{draws:3000}).power;let c=6;while(c<=60&&s>.55&&f(c)<.8)c+=2;$('twhat').textContent=no?'With so few pairs even a perfect result happens too often by luck (more than 5 %).':s<=.55?'She cannot taste the difference, so she should not convince us.':c<=60?`${c} cups give her a fair chance of 80 %.`+(n===8&&w==='fixed'?' With Fisher’s eight cups a single mistake is already too much.':''):'Even 60 cups are not enough for such a weak skill.'}
+live(['tway','tn','ts'],twhat);newCups();
+/* barley */
+let sim=[];const D=Hi.BARLEY.map(r=>r[3]-r[4]),B=Hi.barley(),bu=Hi.random(9);
+function toss(n){for(let k=0;k<n;k++)sim.push(D.reduce((s,d)=>s+(bu()<.5?d:-d),0)/51);bh()}
+function hist(id,vals,a,b,step,mark,xl){const n=Math.round((b-a)/step),h=Array(n).fill(0);vals.forEach(v=>{const i=Math.floor((v-a)/step);if(i>=0&&i<n)h[i]++});const el=$(id),W=Math.max(320,Math.min(900,el.clientWidth||640)),H=190,m=Math.max(4,...h),X=v=>10+(v-a)/(b-a)*(W-20);el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${xl}">`+h.map((c,i)=>c?`<rect x="${X(a+i*step)+.5}" y="${150-c/m*130}" width="${Math.max(1,(W-20)/n-1)}" height="${c/m*130}" fill="var(--grey)"/>`:'').join('')+`<line x1="10" x2="${W-10}" y1="150" y2="150" stroke="var(--grey)"/>`+ticks(a,b,W<500?4:8).map(t=>`<text x="${X(t)}" y="166" text-anchor="middle">${short(t)}</text>`).join('')+`<text x="${W/2}" y="184" text-anchor="middle">${xl}</text>`+(mark?`<line x1="${X(mark[0])}" x2="${X(mark[0])}" y1="8" y2="150" stroke="var(--s2)" stroke-width="2.5"/><text class="i" x="${X(mark[0])+(X(mark[0])>W*.6?-6:6)}" y="18" text-anchor="${X(mark[0])>W*.6?'end':'start'}">${mark[1]}</text>`:'')+'</svg>'}
+function bh(){hist('bh',sim,-18,18,1,[B.difference,'what really happened: 13.4'],'mean difference if the names were tossed, stones per acre');const x=sim.filter(v=>Math.abs(v)>=B.difference).length;$('bs').textContent=sim.length?`${x} of ${sim.length.toLocaleString('en-US')} tosses gave such a large difference. The exact count over all 2⁵¹ results says 3 in 10,000. Student’s t test says the same.`:'Archer gave 13.4 stones per acre more, about 210 kg per hectare. Could that be luck?'}
+$('b1').onclick=()=>toss(1);$('b2').onclick=()=>toss(1000);$('b0').onclick=()=>{sim=[];bh()};
+function bwhat(){const n=val('bn');out('bn',n);const a=B.sePaired*Math.sqrt(51/n),c=B.seApart*Math.sqrt(51/n);bars('bb',[['in pairs, side by side',a],['on different farms',c,'var(--s2)']],{left:170,max:26,f:v=>'± '+fmt(v,1)});$('bw').textContent=`Standard error in stones per acre. Farms differ much more than varieties. For the precision of ${n} pairs one would need ${Math.round(n*B.farmsForOnePair)} plots of each variety on different farms. The pairs saved three quarters of the land.`}
+live(['bn'],bwhat);bh();window.addEventListener('resize',bh);
+/* wheat */
+let wu=Hi.random(4),trials=[],cur=null;const Yw=()=>$('wy').value==='g'?Hi.WHEAT_GRAIN:Hi.WHEAT_STRAW,LT='ABCDE';
+function trial(n){const F=Hi.combine(Yw(),4,5);for(let k=0;k<n;k++){cur=Hi.LAYOUTS[$('wl').value].make(5,wu);const m=Hi.apparent(F,cur).map(v=>v*TH);trials.push(m[0]-m[1])}wheat()}
+function wheat(){const Y=Yw(),all=Y.flat(),lo=Math.min(...all),hi=Math.max(...all),F=Hi.combine(Y,4,5),w=16;let s='';Y.forEach((r,i)=>r.forEach((y,j)=>s+=`<rect x="${j*w}" y="${i*w}" width="${w-.7}" height="${w-.7}" fill="var(--s1)" fill-opacity="${(.04+.85*(y-lo)/(hi-lo)).toFixed(2)}"><title>${fmt(y*TH,2)} t/ha</title></rect>`));if(cur)cur.forEach((r,i)=>r.forEach((t,j)=>s+=`<rect x="${j*80+1}" y="${i*64+1}" width="78" height="62" fill="none" stroke="var(--ink)" stroke-width="1.5"/><circle cx="${j*80+40}" cy="${i*64+32}" r="15" fill="var(--bg)" stroke="var(--ink)"/><text class="i m" x="${j*80+40}" y="${i*64+33}" style="font-size:16px">${LT[t]}</text>`));$('wf').innerHTML=`<svg viewBox="0 0 400 320" style="max-width:480px" role="img" aria-label="Wheat field with 500 plots">${s}</svg>`;
+if(cur){const m=Hi.apparent(F,cur).map(v=>v*TH);bars('wb',m.map((v,i)=>[LT[i],v]),{left:24,max:Math.max(...m)*1.02,f:v=>fmt(v,2)+' t/ha'})}const lim=$('wy').value==='g'?.4:1.2;hist('wh',trials,-lim,lim,lim/22,null,'A minus B, tonnes per hectare');
+const e=Hi.layoutErrorExact(F,$('wl').value),q=Number.isFinite(e)?e:Hi.layoutError(F,$('wl').value,3000),d=$('wl').value;$('ws').textContent=`Usual size of a false difference with this layout: ${fmt(q*TH,3)} t/ha. `+({strips:'A strip lies on good or bad land, and no other strip corrects it.',diagonal:'Very precise here. But without randomisation nobody can say how precise from the trial alone.',random:'Luck may put a treatment on good land several times.',blocks:'Rows as blocks do not help on this field: it changes from left to right.',latin:'Rows and columns both even: the best of the random layouts here.'})[d]}
+$('wd').onclick=()=>trial(1);$('wm').onclick=()=>trial(500);$('wl').oninput=$('wy').oninput=()=>{trials=[];cur=null;trial(1);wneed()};
+const RT=`crop,design,plots,error_t_ha,land_saved;grain,one long strip each,5,0.147,-1.83;grain,systematic diagonal,25,0.0595,0.535;grain,completely random,25,0.081,0.137;grain,random blocks,25,0.0872,0;grain,Latin square,25,0.0644,0.455;grain,"random blocks, neighbours in the analysis",25,0.0562,0.585;grain,"random blocks, smaller plots",50,0.0648,0.447;grain,"random blocks, neighbours in the analysis",50,0.0335,0.853;grain,"random blocks, smaller plots",125,0.0478,0.7;grain,"random blocks, neighbours in the analysis",125,0.0322,0.863;straw,one long strip each,5,0.415,-3.23;straw,systematic diagonal,25,0.0866,0.815;straw,completely random,25,0.201,0.0105;straw,random blocks,25,0.202,0;straw,Latin square,25,0.0889,0.806;straw,"random blocks, neighbours in the analysis",25,0.102,0.743;straw,"random blocks, smaller plots",50,0.147,0.469;straw,"random blocks, neighbours in the analysis",50,0.056,0.923;straw,"random blocks, smaller plots",125,0.0867,0.815;straw,"random blocks, neighbours in the analysis",125,0.0701,0.879`.split(';').slice(1).map(l=>l.match(/("[^"]*"|[^,]*)(,|$)/g).map(q=>q.replace(/,$/,'').replace(/^"|"$/g,'')));
+function wneed(){const n=val('wp'),c=$('wy').value==='g'?'grain':'straw',g=(d,p)=>+RT.find(r=>r[0]===c&&r[1]===d&&+r[2]===p)[3],b=g('random blocks',25);out('wp',n+' plots');const f=x=>n*(x/b)**2;bars('we',[['random blocks',n,'var(--grey)'],['completely random',f(g('completely random',25)),'var(--grey)'],['Latin square',f(g('Latin square',25))],['blocks and neighbours',f(g('random blocks, neighbours in the analysis',25))]],{left:160,f:v=>fmt(v,0)+' plots'})}
+$('wp').oninput=wneed;trial(1);wneed();window.addEventListener('resize',()=>{wheat();wneed()});
+/* peas */
+let gard=[];const PP=Hi.peas();
+function peas(){chart('pr',{x:[.5,7.5],y:[2.4,3.7],xl:'the seven crosses',yl:'dominant for each recessive plant',h:220,xt:range(7).map(i=>i+1),series:[{name:'Mendel',color:'var(--s1)',dots:1,r:6,pts:PP.list.map((r,i)=>[i+1,r.ratio,`${r.trait}: ${fmt(r.ratio,2)} (${r.n} plants)`])},...PP.list.map((r,i)=>{const s=1.96*Math.sqrt(.75*.25/r.n),f=p=>p/(1-p);return{name:'95 % of gardens',color:'var(--grey)',pts:[[i+1,f(.75-s)],[i+1,f(.75+s)]]}})],marks:[{y:3,label:'3 to 1'}],fy:v=>fmt(v,1)});$('pr').firstChild.onpointermove=null;
+hist('ph',gard,0,22,1,[PP.total,'Mendel: 2.1'],'distance from the law, all seven crosses (chi-squared)');const x=gard.filter(v=>v<=PP.total).length;$('ps').textContent=gard.length?`${fmt(100*x/gard.length,0)} % of the gardeners came as close as Mendel or closer. In these seven crosses alone that is lucky, but not incredible. Fisher added up all of Mendel’s experiments and found a fit that only about 3 in 100,000 honest gardens would reach.`:'Dots: Mendel’s counts. Lines: where 95 % of all gardens of that size end up.'}
+$('pg').onclick=()=>{const u=Hi.random(Date.now()%1e7);for(let k=0;k<1000;k++)gard.push(PP.list.reduce((s,r)=>{const z=Hi.normal(u);return s+z*z},0));peas()};
+function trap(){const k=val('pk'),q=Hi.looksPure(k);out('pk',k);const best=range(24).slice(2).reduce((a,b)=>Hi.offspringError(b)<Hi.offspringError(a)?b:a,2);bars('pc',[['pure plants, in truth',100/3],['what Mendel expected',100/3,'var(--grey)'],[`what ${k} offspring show`,100*(1+2*q)/3,'var(--s2)'],['what he counted (10 offspring)',33.5,'var(--s3)']],{left:200,max:75,f:v=>fmt(v,1)+' %'});
+$('pw').textContent=`With ${k} offspring ${fmt(100*q,q<.01?2:1)} % of the mixed plants look pure. With ten one should count 37.1 % pure plants, not 33.3 %. Mendel counted 201 of 600, very close to the wrong expectation. The right one would give such a result or a more distant one in 7 % of the cases. The best use of a garden of this size: ${best} offspring for each plant, more plants, and a calculation that allows for the mix-up.`}
+live(['pk'],trap);peas();window.addEventListener('resize',peas);
+</script>
+</body>
+</html>
