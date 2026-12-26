@@ -1,0 +1,42 @@
+{
+  "name": "doe-time-machine",
+  "version": "0.1.0",
+  "description": "Replay famous experiments",
+  "type": "module",
+  "exports": "./src/index.js",
+  "files": [
+    "src"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "author": "Lunganlung P. G.",
+  "license": "MIT",
+  "keywords": [
+    "history of statistics",
+    "Fisher",
+    "Student",
+    "Rothamsted",
+    "Mendel",
+    "randomization test",
+    "uniformity trial",
+    "design of experiments"
+  ],
+  "homepage": "https://lunganlungpg.github.io/doe-time-machine/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lunganlungpg/doe-time-machine.git"
+  },
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "examples": "node examples/run.js",
+    "format": "prettier --write src tests examples",
+    "check": "prettier --check src tests examples"
+  },
+  "devDependencies": {
+    "prettier": "3.10.3"
+  },
+  "prettier": {
+    "printWidth": 100
+  }
+}
