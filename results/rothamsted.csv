@@ -1,0 +1,21 @@
+crop,design,plots,error_t_ha,land_saved
+grain,one long strip each,5,0.147,-1.83
+grain,systematic diagonal,25,0.0595,0.535
+grain,completely random,25,0.081,0.137
+grain,random blocks,25,0.0872,0
+grain,Latin square,25,0.0644,0.455
+grain,"random blocks, neighbours in the analysis",25,0.0562,0.585
+grain,"random blocks, smaller plots",50,0.0648,0.447
+grain,"random blocks, neighbours in the analysis",50,0.0335,0.853
+grain,"random blocks, smaller plots",125,0.0478,0.7
+grain,"random blocks, neighbours in the analysis",125,0.0322,0.863
+straw,one long strip each,5,0.415,-3.23
+straw,systematic diagonal,25,0.0866,0.815
+straw,completely random,25,0.201,0.0105
+straw,random blocks,25,0.202,0
+straw,Latin square,25,0.0889,0.806
+straw,"random blocks, neighbours in the analysis",25,0.102,0.743
+straw,"random blocks, smaller plots",50,0.147,0.469
+straw,"random blocks, neighbours in the analysis",50,0.056,0.923
+straw,"random blocks, smaller plots",125,0.0867,0.815
+straw,"random blocks, neighbours in the analysis",125,0.0701,0.879

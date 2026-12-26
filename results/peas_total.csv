@@ -1,0 +1,4 @@
+test,chi_squared,df,chance_of_a_better_fit,p
+seven crosses against 3:1,2.1389,7,0.048244,0.95176
+600 plants against 1:2,0.0075,1,0.069013,0.93099
+600 plants with mixed plants that look pure,3.3097,1,0.93113,0.068873

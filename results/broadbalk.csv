@@ -1,0 +1,5 @@
+comparison,difference,error_from_years,error_from_place
+P02 - P03,1.59,0.0467,0.21
+P07 - P10,0.831,0.0428,0.21
+P08 - P07,0.313,0.0285,0.21
+P07 - P13,0.08,0.0207,0.21

@@ -1,0 +1,8 @@
+trait,plants,ratio,chi_squared
+round or wrinkled seeds,7324,2.959,0.2629
+yellow or green seeds,8023,3.009,0.015
+coloured or white flowers,929,3.147,0.3907
+inflated or constricted pods,1181,2.95,0.06351
+green or yellow pods,580,2.816,0.4506
+flowers along the stem or at the top,858,3.145,0.3497
+long or short stems,1064,2.841,0.6065
